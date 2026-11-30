@@ -1,0 +1,536 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hisab - Digital Shop Manager</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f2fb;color:#252238}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+.login-screen{
+ min-height:100vh;display:flex;align-items:center;justify-content:center;
+ padding:25px 16px;background:linear-gradient(140deg,#7028dc,#426de0 58%,#82b9bd)
+}
+.login-card{
+ width:100%;max-width:510px;background:white;border-radius:38px;
+ padding:42px 32px;text-align:center;box-shadow:0 20px 55px #25205a35
+}
+.logo{font-size:62px;margin-bottom:2px}
+.brand{font-size:43px;color:#7135c7;margin:0}
+.tagline{font-size:18px;color:#888;margin:10px 0 32px}
+.languages{display:flex;gap:10px;margin-bottom:27px}
+.languages button{
+ flex:1;padding:18px 5px;border:2px solid #e5e1ed;border-radius:17px;
+ background:#faf9fd;color:#555;font-weight:bold;font-size:17px
+}
+.languages button.active{background:#eee5ff;border-color:#8a54db;color:#7135c7}
+.field{text-align:left;margin:17px 0}
+.field label{display:block;color:#666;margin-bottom:8px;font-size:17px}
+.field input{
+ width:100%;padding:19px 20px;border:2px solid #e4e1eb;
+ border-radius:17px;background:#faf9fd;outline:none;font-size:19px
+}
+.field input:focus{border-color:#8a54db}
+.primary{
+ width:100%;padding:19px;border-radius:18px;color:white;font-size:20px;
+ background:linear-gradient(100deg,#7130d6,#a16ce4);margin-top:8px
+}
+.create-link{display:inline-block;margin-top:22px;color:#7135c7;font-size:18px}
+.error{color:#d22;margin-top:13px;min-height:20px}
+.app{max-width:1100px;margin:auto;padding:16px}
+.topbar{
+ background:white;padding:17px 20px;border-radius:18px;display:flex;
+ align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ box-shadow:0 4px 18px #2221;margin-bottom:15px
+}
+.topbar h2{margin:0;color:#7135c7}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:5px 0 12px}
+.nav button{
+ white-space:nowrap;background:white;color:#555;border-radius:12px;
+ padding:12px 15px;font-weight:bold
+}
+.nav button.active{background:#7135d6;color:white}
+.page{
+ background:white;border-radius:18px;padding:20px;margin-bottom:18px;
+ box-shadow:0 4px 18px #2221
+}
+.page h2{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:13px}
+.stat{
+ background:#f4efff;border-radius:15px;padding:18px
+}
+.stat small{color:#777}
+.stat h2{margin:10px 0 0;color:#7135c7}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.form-grid input,.form-grid select,.form-grid textarea,
+.search{
+ width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;
+ background:#fff;min-width:0
+}
+.action{
+ padding:12px 17px;border-radius:10px;background:#7135d6;color:white;
+ margin:5px 4px 5px 0
+}
+.action.secondary{background:#eee8f8;color:#59309b}
+.action.danger{background:#d94747;color:white}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:550px}
+th,td{padding:12px 9px;border-bottom:1px solid #eee;text-align:left}
+th{background:#f5f1fb}
+.empty{padding:25px;text-align:center;color:#888}
+.notice{padding:12px;background:#fff5d9;border-radius:10px;color:#765500}
+.product-list{display:grid;gap:10px}
+.product-card{padding:13px;border:1px solid #eee;border-radius:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.total{font-size:23px;color:#7135c7;font-weight:bold}
+@media(max-width:480px){
+ .login-card{padding:32px 21px;border-radius:30px}
+ .brand{font-size:38px}
+ .languages button{font-size:15px;padding:15px 3px}
+ .app{padding:10px}
+ .page{padding:15px}
+}
+@media print{
+ body *{visibility:hidden}
+ #receipt,#receipt *{visibility:visible}
+ #receipt{position:absolute;left:0;top:0;width:100%;padding:20px}
+ .no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<section id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="logo">🛒</div>
+  <h1 class="brand">🧾 Hisab</h1>
+  <p class="tagline" id="tagline">Har dukandaar ka digital saathi</p>
+
+  <div class="languages">
+   <button id="lang-en" class="active" onclick="setLanguage('en')">English</button>
+   <button id="lang-hi" onclick="setLanguage('hi')">हिन्दी</button>
+   <button id="lang-pa" onclick="setLanguage('pa')">ਪੰਜਾਬੀ</button>
+  </div>
+
+  <div class="field">
+   <label id="shopLabel" for="loginShop">Shop Name</label>
+   <input id="loginShop" type="text" placeholder="Enter shop name"
+    autocomplete="off">
+  </div>
+
+  <div class="field">
+   <label id="pinLabel" for="loginPin">PIN (4 numbers)</label>
+   <input id="loginPin" type="password" inputmode="numeric"
+    maxlength="4" placeholder="Enter 4-digit PIN" autocomplete="off">
+  </div>
+
+  <button class="primary" id="loginButton" onclick="doLogin()">Open My Shop</button>
+  <div id="loginError" class="error"></div>
+  <a class="create-link" href="#" onclick="showCreateAccount(event)" id="createLink">
+   New shop? Create account
+  </a>
+ </div>
+</section>
+
+<!-- CREATE ACCOUNT -->
+<section id="createScreen" class="login-screen hidden">
+ <div class="login-card">
+  <div class="logo">🏪</div>
+  <h1 class="brand">Create Shop</h1>
+  <p class="tagline">Set up your shop on this device</p>
+  <div class="field">
+   <label>Shop Name</label>
+   <input id="newShopName" placeholder="Enter your shop name">
+  </div>
+  <div class="field">
+   <label>Create 4-digit PIN</label>
+   <input id="newShopPin" type="password" inputmode="numeric" maxlength="4"
+    placeholder="Create PIN">
+  </div>
+  <button class="primary" onclick="createAccount()">Create Account</button>
+  <div id="createError" class="error"></div>
+  <a class="create-link" href="#" onclick="backToLogin(event)">Back to login</a>
+ </div>
+</section>
+
+<!-- MAIN APP -->
+<main id="mainApp" class="app hidden">
+ <header class="topbar">
+  <div>
+   <h2>🧾 Hisab</h2>
+   <small id="welcomeText">Welcome</small>
+  </div>
+  <button class="action danger" onclick="logout()">Logout</button>
+ </header>
+
+ <nav class="nav no-print">
+  <button class="active" data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
+  <button data-page="add" onclick="showPage('add',this)">Add Stock</button>
+  <button data-page="sell" onclick="showPage('sell',this)">Sell / Bill</button>
+  <button data-page="stock" onclick="showPage('stock',this)">Stock</button>
+  <button data-page="bills" onclick="showPage('bills',this)">Bills</button>
+  <button data-page="backup" onclick="showPage('backup',this)">Backup</button>
+ </nav>
+
+ <section id="dashboard" class="page">
+  <h2>📊 Dashboard</h2>
+  <div class="grid">
+   <div class="stat"><small>Total Products</small><h2 id="totalProducts">0</h2></div>
+   <div class="stat"><small>Stock Left</small><h2 id="stockLeft">0</h2></div>
+   <div class="stat"><small>Items Sold</small><h2 id="itemsSold">0</h2></div>
+   <div class="stat"><small>Total Profit</small><h2 id="totalProfit">₹0</h2></div>
+   <div class="stat"><small>Today's Profit</small><h2 id="todayProfit">₹0</h2></div>
+   <div class="stat"><small>Total Sales</small><h2 id="totalSales">₹0</h2></div>
+  </div>
+  <h3>⚠️ Low Stock Alerts</h3>
+  <div id="lowAlerts" class="product-list"></div>
+  <h3>⭐ Best Seller</h3>
+  <div id="bestSeller" class="empty">No sales yet</div>
+ </section>
+
+ <section id="add" class="page hidden">
+  <h2>➕ Add / Update Stock</h2>
+  <div class="form-grid">
+   <input id="pName" placeholder="Product name">
+   <input id="pBuy" type="number" min="0" step="0.01" placeholder="Purchase rate ₹">
+   <input id="pSell" type="number" min="0" step="0.01" placeholder="Selling price ₹">
+   <input id="pQty" type="number" min="1" step="1" placeholder="Quantity">
+   <input id="pExpiry" type="date" title="Expiry date">
+   <input id="pLow" type="number" min="0" value="5" placeholder="Low stock limit">
+   <input id="pSupplier" placeholder="Supplier name">
+  </div>
+  <button class="action" onclick="addProduct()">Save Product</button>
+  <p id="addMessage"></p>
+ </section>
+
+ <section id="sell" class="page hidden">
+  <h2>🛍️ Sell / Create Bill</h2>
+  <div class="form-grid">
+   <select id="sellProduct"></select>
+   <input id="sellQty" type="number" min="1" value="1" placeholder="Quantity">
+  </div>
+  <button class="action" onclick="addToCart()">Add to Cart</button>
+  <h3>Cart</h3>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Total</th><th></th></tr></thead>
+    <tbody id="cartRows"></tbody>
+   </table>
+  </div>
+  <div class="row">
+   <input id="customerName" placeholder="Customer name (optional)">
+   <div class="total" id="cartTotal">Total: ₹0</div>
+  </div>
+  <button class="action" onclick="checkout()">Complete Sale</button>
+  <button class="action secondary" onclick="clearCart()">Clear Cart</button>
+  <div id="checkoutMessage"></div>
+ </section>
+
+ <section id="stock" class="page hidden">
+  <h2>📦 Stock Management</h2>
+  <input class="search" id="stockSearch" placeholder="Search product..."
+   oninput="renderStock()">
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Product</th><th>Buy</th><th>Sell</th><th>Quantity</th><th>Expiry</th><th>Supplier</th><th>Actions</th></tr></thead>
+    <tbody id="stockRows"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <section id="bills" class="page hidden">
+  <h2>🧾 Bill History</h2>
+  <div class="table-wrap">
+   <table>
+    <thead><tr><th>Bill No.</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Profit</th><th>Action</th></tr></thead>
+    <tbody id="billRows"></tbody>
+   </table>
+  </div>
+ </section>
+
+ <section id="backup" class="page hidden">
+  <h2>💾 Backup & Restore</h2>
+  <p>Your data is stored in this browser on this device.</p>
+  <button class="action" onclick="downloadBackup()">Download Backup</button>
+  <div class="field">
+   <label>Restore from a backup JSON file</label>
+   <input type="file" id="restoreFile" accept=".json,application/json">
+  </div>
+  <button class="action secondary" onclick="restoreBackup()">Restore Backup</button>
+  <p id="backupMessage"></p>
+  <div class="notice">Backup files can contain your shop's stock and billing information. Keep them private.</div>
+ </section>
+</main>
+
+<div id="receipt" class="hidden"></div>
+
+<script>
+"use strict";
+
+/* LOGIN SETTINGS
+   The shop name and PIN are not displayed on the login page.
+   Default login: Bubble bakery / 1111
+*/
+const DEFAULT_SHOP = {name:"Bubble bakery", pin:"1111"};
+
+const STORAGE_KEY = "hisab_shop_data_v3";
+const ACCOUNT_KEY = "hisab_shop_account_v3";
+
+const translations = {
+ en:{
+  tagline:"Har dukandaar ka digital saathi",
+  shop:"Shop Name",pin:"PIN (4 numbers)",login:"Open My Shop",
+  create:"New shop? Create account",wrong:"Incorrect shop name or PIN."
+ },
+ hi:{
+  tagline:"हर दुकानदार का डिजिटल साथी",
+  shop:"दुकान का नाम",pin:"4 अंकों का PIN",login:"मेरी दुकान खोलें",
+  create:"नई दुकान? खाता बनाएं",wrong:"दुकान का नाम या PIN गलत है।"
+ },
+ pa:{
+  tagline:"ਹਰ ਦੁਕਾਨਦਾਰ ਦਾ ਡਿਜੀਟਲ ਸਾਥੀ",
+  shop:"ਦੁਕਾਨ ਦਾ ਨਾਮ",pin:"4 ਅੰਕਾਂ ਦਾ PIN",login:"ਮੇਰੀ ਦੁਕਾਨ ਖੋਲ੍ਹੋ",
+  create:"ਨਵੀਂ ਦੁਕਾਨ? ਖਾਤਾ ਬਣਾਓ",wrong:"ਦੁਕਾਨ ਦਾ ਨਾਮ ਜਾਂ PIN ਗਲਤ ਹੈ।"
+ }
+};
+let language="en";
+let products=[];
+let bills=[];
+let cart=[];
+let shopAccount=DEFAULT_SHOP;
+let billCounter=1;
+
+function setLanguage(lang){
+ language=lang;
+ const t=translations[lang];
+ document.getElementById("tagline").textContent=t.tagline;
+ document.getElementById("shopLabel").textContent=t.shop;
+ document.getElementById("pinLabel").textContent=t.pin;
+ document.getElementById("loginButton").textContent=t.login;
+ document.getElementById("createLink").textContent=t.create;
+ ["en","hi","pa"].forEach(x=>{
+  document.getElementById("lang-"+x).classList.toggle("active",x===lang);
+ });
+}
+
+function loadAccount(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(ACCOUNT_KEY));
+  if(saved && saved.name && saved.pin) shopAccount=saved;
+ }catch(e){}
+}
+
+function doLogin(){
+ loadAccount();
+ const name=document.getElementById("loginShop").value.trim();
+ const pin=document.getElementById("loginPin").value.trim();
+ if(name.toLowerCase()!==shopAccount.name.toLowerCase() || pin!==shopAccount.pin){
+  document.getElementById("loginError").textContent=translations[language].wrong;
+  return;
+ }
+ document.getElementById("loginError").textContent="";
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("createScreen").classList.add("hidden");
+ document.getElementById("mainApp").classList.remove("hidden");
+ document.getElementById("welcomeText").textContent="Welcome, "+shopAccount.name;
+ loadData();
+ renderAll();
+}
+
+function showCreateAccount(e){
+ e.preventDefault();
+ document.getElementById("loginScreen").classList.add("hidden");
+ document.getElementById("createScreen").classList.remove("hidden");
+}
+function backToLogin(e){
+ e.preventDefault();
+ document.getElementById("createScreen").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+}
+function createAccount(){
+ const name=document.getElementById("newShopName").value.trim();
+ const pin=document.getElementById("newShopPin").value.trim();
+ if(!name || !/^\d{4}$/.test(pin)){
+  document.getElementById("createError").textContent="Enter a shop name and a 4-digit PIN.";
+  return;
+ }
+ if(!confirm("Create this shop account on this device? This replaces the current login.")) return;
+ shopAccount={name,pin};
+ localStorage.setItem(ACCOUNT_KEY,JSON.stringify(shopAccount));
+ products=[];bills=[];cart=[];billCounter=1;
+ saveData();
+ document.getElementById("createError").textContent="";
+ document.getElementById("createScreen").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+ document.getElementById("loginShop").value="";
+ document.getElementById("loginPin").value="";
+ alert("Shop account created. Please log in.");
+}
+
+function logout(){
+ document.getElementById("mainApp").classList.add("hidden");
+ document.getElementById("loginScreen").classList.remove("hidden");
+ document.getElementById("loginShop").value="";
+ document.getElementById("loginPin").value="";
+ cart=[];
+}
+
+function loadData(){
+ try{
+  const data=JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(data){
+   products=Array.isArray(data.products)?data.products:[];
+   bills=Array.isArray(data.bills)?data.bills:[];
+   billCounter=Number(data.billCounter)||1;
+  }
+ }catch(e){products=[];bills=[];billCounter=1;}
+}
+function saveData(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify({products,bills,billCounter}));
+}
+
+function showPage(page,button){
+ document.querySelectorAll("main .page").forEach(x=>x.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
+ if(button) button.classList.add("active");
+ renderAll();
+}
+
+function money(value){
+ return "₹"+Number(value||0).toFixed(2);
+}
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function addProduct(){
+ const name=document.getElementById("pName").value.trim();
+ const buy=Number(document.getElementById("pBuy").value);
+ const sell=Number(document.getElementById("pSell").value);
+ const qty=Number(document.getElementById("pQty").value);
+ const low=Number(document.getElementById("pLow").value||5);
+ if(!name || !Number.isFinite(buy)||!Number.isFinite(sell)||buy<0||sell<0||!Number.isInteger(qty)||qty<1){
+  alert("Enter a product name, valid prices and a quantity of at least 1.");
+  return;
+ }
+ const existing=products.find(p=>p.name.toLowerCase()===name.toLowerCase());
+ if(existing){
+  existing.qty+=qty;
+  existing.buy=buy;
+  existing.sell=sell;
+  existing.expiry=document.getElementById("pExpiry").value;
+  existing.low=low;
+  existing.supplier=document.getElementById("pSupplier").value.trim();
+ }else{
+  products.push({
+   id:Date.now()+Math.random(),name,buy,sell,qty,
+   expiry:document.getElementById("pExpiry").value,
+   low,supplier:document.getElementById("pSupplier").value.trim()
+  });
+ }
+ saveData();
+ ["pName","pBuy","pSell","pQty","pExpiry","pSupplier"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("pLow").value=5;
+ document.getElementById("addMessage").textContent="Product saved successfully.";
+ renderAll();
+}
+
+function renderStock(){
+ const query=(document.getElementById("stockSearch")?.value||"").toLowerCase();
+ const rows=products.filter(p=>p.name.toLowerCase().includes(query));
+ document.getElementById("stockRows").innerHTML=rows.map(p=>`
+ <tr>
+  <td>${safe(p.name)}</td><td>${money(p.buy)}</td><td>${money(p.sell)}</td>
+  <td>${p.qty}</td><td>${safe(p.expiry||"-")}</td><td>${safe(p.supplier||"-")}</td>
+  <td>
+   <button class="action secondary" onclick="restock('${p.id}')">Restock</button>
+   <button class="action danger" onclick="deleteProduct('${p.id}')">Delete</button>
+  </td>
+ </tr>`).join("")||`<tr><td colspan="7" class="empty">No products found.</td></tr>`;
+}
+
+function restock(id){
+ const p=products.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ const amount=Number(prompt("How many units are you adding?"));
+ if(!Number.isInteger(amount)||amount<1)return;
+ p.qty+=amount;saveData();renderAll();
+}
+function deleteProduct(id){
+ if(!confirm("Delete this product?"))return;
+ products=products.filter(p=>String(p.id)!==String(id));
+ saveData();renderAll();
+}
+
+function renderProductSelect(){
+ const select=document.getElementById("sellProduct");
+ const old=select.value;
+ select.innerHTML=products.filter(p=>p.qty>0).map(p=>
+  `<option value="${p.id}">${safe(p.name)} — ${money(p.sell)} (${p.qty} left)</option>`
+ ).join("");
+ if([...select.options].some(o=>o.value===old))select.value=old;
+ if(!select.options.length)select.innerHTML='<option value="">No stock available</option>';
+}
+
+function addToCart(){
+ const id=document.getElementById("sellProduct").value;
+ const p=products.find(x=>String(x.id)===String(id));
+ const qty=Number(document.getElementById("sellQty").value);
+ if(!p||!Number.isInteger(qty)||qty<1){alert("Select a product and valid quantity.");return;}
+ const already=cart.find(x=>String(x.productId)===String(id));
+ if(qty+(already?.qty||0)>p.qty){alert("Not enough stock available.");return;}
+ if(already)already.qty+=qty;
+ else cart.push({productId:p.id,name:p.name,qty,price:p.sell,buy:p.buy});
+ renderCart();
+}
+function renderCart(){
+ const rows=document.getElementById("cartRows");
+ rows.innerHTML=cart.map((x,i)=>`
+ <tr><td>${safe(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td>
+ <td>${money(x.qty*x.price)}</td>
+ <td><button class="action danger" onclick="removeCartItem(${i})">Remove</button></td></tr>
+ `).join("")||'<tr><td colspan="5" class="empty">Cart is empty.</td></tr>';
+ document.getElementById("cartTotal").textContent="Total: "+money(cart.reduce((s,x)=>s+x.qty*x.price,0));
+}
+function removeCartItem(i){cart.splice(i,1);renderCart();}
+function clearCart(){cart=[];renderCart();}
+
+function checkout(){
+ if(!cart.length){alert("Your cart is empty.");return;}
+ for(const item of cart){
+  const p=products.find(x=>String(x.id)===String(item.productId));
+  if(!p||p.qty<item.qty){alert("Stock changed. Please check the cart again.");return;}
+ }
+ const total=cart.reduce((s,x)=>s+x.qty*x.price,0);
+ const profit=cart.reduce((s,x)=>s+x.qty*(x.price-x.buy),0);
+ cart.forEach(item=>{
+  const p=products.find(x=>String(x.id)===String(item.productId));
+  p.qty-=item.qty;
+ });
+ const bill={
+  id:billCounter++,
+  date:new Date().toISOString(),
+  customer:document.getElementById("customerName").value.trim()||"Walk-in customer",
+  items:cart.map(x=>({...x})),
+  total,profit
+ };
+ bills.unshift(bill);
+ saveData();
+ cart=[];
+ document.getElementById("customerName").value="";
+ renderAll();
+ document.getElementById("checkoutMessage").textContent="Sale completed. Bill #"+bill.id;
+ printBill(bill.id);
+}
+
+function renderBills(){
+ document.getElem
